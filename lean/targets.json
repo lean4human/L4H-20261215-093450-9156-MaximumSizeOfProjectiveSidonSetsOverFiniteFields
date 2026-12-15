@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-093450-9156-MaximumSizeOfProjectiveSidonSetsOverFiniteFields",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "0051e151bc1a980becda457beafdd0389853383111bb6aa86a282f0e1cbbf3c7",
+      "source": {
+        "revision": "cd08b55ca62f3fbdb256bbf9a05fea4b32d5efb4",
+        "path": "README.md",
+        "sha256": "291d72ec7cbda698a1ca751b63ec457f3ce29dda0a5e47297c0637ac61d74421",
+        "authors": [
+          "Zoltán Lóránt Nagy",
+          "Zsuzsa Weiner"
+        ],
+        "locator": "§6, Problem 6.4 (Projective Sidon sets), arXiv v1",
+        "prior_credit": "Zoltán Lóránt Nagy and Zsuzsa Weiner define projective Sidon sets and pose the general extremal question in Problem 6.4. Their proof of Theorem 6.3 uses a six-uniform hypergraph for the case allowing two pairs. Trureturing proves the exact maxima for that pair bound at field orders eleven, thirteen, seventeen and nineteen. Lean4Human problem C861 records the order-nineteen instance."
+      },
+      "reading": {
+        "en": {
+          "statement": "For $W\\subseteq K$, let $\\mathcal B(W,h)$ be the set of distinct endpoint unions obtained by choosing $h+1$ distinct unordered non-diagonal solution pairs in $W$ for a single normalized representative. Prove that every such union has size $2(h+1)$. Show that a set $A\\subseteq W$ is projective $h$-Sidon exactly when it contains no member of $\\mathcal B(W,h)$.\n\nFor a nonnegative integer $k$ and a subfamily $J\\subseteq\\mathcal B(W,h)$, put $U_J=\\bigcup_{E\\in J}E$, with $U_\\varnothing=\\varnothing$. Prove that the number of projective $h$-Sidon $k$-subsets of $W$ equals the integer\n$$\nC_{W,h}(k)=\\sum_{J\\subseteq\\mathcal B(W,h)}(-1)^{|J|}\\binom{|W|-|U_J|}{k-|U_J|}.\n$$\nThe summand is zero if $k<|U_J|$ or $k>|W|$.\n\nLet $m$ be the largest integer $0\\le k\\le q$ with $C_{K,h}(k)>0$. Prove that $C_{K,h}(m)>0$, that some projective $h$-Sidon set has size $m$, that every projective $h$-Sidon subset of $K$ has size at most $m$, and that $m$ depends only on $q$ and $h$.\n\nFor $W\\subseteq K$ and any nonnegative integer $k$, show that if $C_{W,h}(k)>0$ and $k<|W|$, then some $x\\in W$ satisfies $C_{W\\setminus\\{x\\},h}(k)>0$. Show that if $C_{W,h}(k)>0$ and $|W|=k$, then $W$ is projective $h$-Sidon. Starting from $W=K$ with $k=m$, the repeated deletions therefore recover an attaining set.",
+          "title": "Maximum size of projective h-Sidon sets over finite fields",
+          "value": "The inclusion–exclusion formula computes the exact maximum for every finite field and every positive pair bound. It also recovers an attaining set. Its evaluation can be exponential. Tight asymptotic bounds and the sharpness question in Remark 6.7 about general position on level two are separate questions."
+        },
+        "zh": {
+          "statement": "设 $W\\subseteq K$。对每个归一化代表，从 $W$ 内选出 $h+1$ 个不同的无序非对角解对，取端点并集。所有不同的端点并集构成 $\\mathcal B(W,h)$。证明每个并集恰有 $2(h+1)$ 个元素。再证明集合 $A\\subseteq W$ 是射影 $h$-Sidon 集，当且仅当它不包含 $\\mathcal B(W,h)$ 的任何成员。\n\n对非负整数 $k$ 及子族 $J\\subseteq\\mathcal B(W,h)$，记 $U_J=\\bigcup_{E\\in J}E$，其中 $U_\\varnothing=\\varnothing$。证明 $W$ 中射影 $h$-Sidon 的 $k$ 元子集数等于整数\n$$\nC_{W,h}(k)=\\sum_{J\\subseteq\\mathcal B(W,h)}(-1)^{|J|}\\binom{|W|-|U_J|}{k-|U_J|}.\n$$\n当 $k<|U_J|$ 或 $k>|W|$ 时，该项取零。\n\n令 $m$ 为满足 $C_{K,h}(k)>0$ 的最大整数 $0\\le k\\le q$。证明 $C_{K,h}(m)>0$，存在基数为 $m$ 的射影 $h$-Sidon 集，$K$ 中所有射影 $h$-Sidon 子集的基数都至多为 $m$，且 $m$ 只依赖于 $q$ 和 $h$。\n\n对 $W\\subseteq K$ 和任意非负整数 $k$，证明若 $C_{W,h}(k)>0$ 且 $k<|W|$，则存在 $x\\in W$ 满足 $C_{W\\setminus\\{x\\},h}(k)>0$。证明若 $C_{W,h}(k)>0$ 且 $|W|=k$，则 $W$ 是射影 $h$-Sidon 集。从 $W=K$ 开始取 $k=m$，反复删点即可得到达到集。",
+          "title": "有限域上射影 h-Sidon 集的最大基数",
+          "value": "容斥公式可计算任意有限域上、每类允许的解对数为任意正整数时的精确最大基数，并可恢复达到集。求值可能需要指数时间。紧渐近界及评注 6.7 所问的二级一般位置下界是否尖锐，是另外的渐近问题。"
+        }
+      }
+    }
+  }
 }
