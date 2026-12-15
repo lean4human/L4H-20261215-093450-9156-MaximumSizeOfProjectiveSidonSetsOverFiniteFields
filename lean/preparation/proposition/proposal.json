@@ -1,0 +1,166 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $q$ be any prime power, $K$ a finite field of order $q$, and $h\\ge1$ an integer.",
+      "id": "finite-field-domain",
+      "lean_fragment": "    ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K] (h : ℕ), 1 ≤ h →\n      let W₀ : Finset K := Finset.univ\n      let m := ProjectiveSidonEnumeration.maximumSize K h",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A set $A\\subseteq K$ is projective $h$-Sidon if, for every $[a:b:c]\\in\\mathrm{PG}(2,q)$ with $b^2-ac\\ne0$, at most $h$ unordered pairs of distinct elements $u,v\\in A$ satisfy $auv+b(u+v)+c=0$.",
+      "id": "unordered-pairs",
+      "lean_fragment": "def ProjectiveSidonEnumeration.solutionPairs {K : Type*} [Field K] [DecidableEq K]\n    (W : Finset K) (a b c : K) : Finset (Finset K) :=\n  (W.powersetCard 2).filter fun pair =>\n    0 < ((pair.product pair).filter fun uv =>\n      uv.1 ≠ uv.2 ∧ a * uv.1 * uv.2 + b * (uv.1 + uv.2) + c = 0).card\n\ndef ProjectiveSidonEnumeration.IsProjectiveSidon {K : Type*} [Field K] [DecidableEq K]\n    (h : ℕ) (A : Finset K) : Prop :=\n  ∀ a b c : K, b ^ 2 - a * c ≠ 0 →\n    (ProjectiveSidonEnumeration.solutionPairs A a b c).card ≤ h",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Multiplying the coefficients by a nonzero scalar preserves both admissibility and the solution pairs. The normalized representatives are $(1,b,c)$ for $b,c\\in K$ with $b^2\\ne c$, and $(0,1,c)$ for $c\\in K$. This includes characteristic two.",
+      "id": "coefficient-charts",
+      "lean_fragment": "def ProjectiveSidonEnumeration.admissibleReps (K : Type*) [Field K] [Fintype K] [DecidableEq K] :\n    Finset (K × K × K) :=\n  let affine : Finset (K × K × K) :=\n    ((Finset.univ : Finset K).product (Finset.univ : Finset K)).image\n      (fun bc => ((1 : K), bc.1, bc.2))\n  (affine.filter fun abc => abc.2.1 ^ 2 - abc.1 * abc.2.2 ≠ 0) ∪\n    (Finset.univ.image fun c : K => ((0 : K), 1, c))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $W\\subseteq K$, let $\\mathcal B(W,h)$ be the set of distinct endpoint unions obtained by choosing $h+1$ distinct unordered non-diagonal solution pairs in $W$ for a single normalized representative.",
+      "id": "forbidden-set-definition",
+      "lean_fragment": "def ProjectiveSidonEnumeration.forbiddenSets {K : Type*} [Field K] [Fintype K] [DecidableEq K]\n    (W : Finset K) (h : ℕ) : Finset (Finset K) :=\n  (ProjectiveSidonEnumeration.admissibleReps K).biUnion fun abc =>\n    ((ProjectiveSidonEnumeration.solutionPairs W abc.1 abc.2.1 abc.2.2).powersetCard (h + 1)).image\n      fun pairs => pairs.biUnion fun pair => pair",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that every such union has size $2(h+1)$.",
+      "id": "uniform-forbidden-sets",
+      "lean_fragment": "      (∀ (W E : Finset K),\n        E ∈ ProjectiveSidonEnumeration.forbiddenSets W h → E.card = 2 * (h + 1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that a set $A\\subseteq W$ is projective $h$-Sidon exactly when it contains no member of $\\mathcal B(W,h)$.",
+      "id": "forbidden-set-equivalence",
+      "lean_fragment": "      (∀ (W A : Finset K), A ⊆ W →\n        (ProjectiveSidonEnumeration.IsProjectiveSidon h A ↔\n          ∀ E ∈ ProjectiveSidonEnumeration.forbiddenSets W h, ¬ (E ⊆ A))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nonnegative integer $k$ and a subfamily $J\\subseteq\\mathcal B(W,h)$, put $U_J=\\bigcup_{E\\in J}E$, with $U_\\varnothing=\\varnothing$. Prove that the number of projective $h$-Sidon $k$-subsets of $W$ equals the integer\n$$\nC_{W,h}(k)=\\sum_{J\\subseteq\\mathcal B(W,h)}(-1)^{|J|}\\binom{|W|-|U_J|}{k-|U_J|}.\n$$\nThe summand is zero if $k<|U_J|$ or $k>|W|$.",
+      "id": "signed-count-definition",
+      "lean_fragment": "def ProjectiveSidonEnumeration.admissibleCount {K : Type*} [Field K] [Fintype K] [DecidableEq K]\n    (W : Finset K) (h k : ℕ) : ℤ :=\n  (ProjectiveSidonEnumeration.forbiddenSets W h).powerset.sum fun J =>\n    let U := J.biUnion fun E => E\n    if U.card ≤ k then\n      (-1 : ℤ) ^ J.card * (Nat.choose (W.card - U.card) (k - U.card) : ℤ)\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nonnegative integer $k$ and a subfamily $J\\subseteq\\mathcal B(W,h)$, put $U_J=\\bigcup_{E\\in J}E$, with $U_\\varnothing=\\varnothing$. Prove that the number of projective $h$-Sidon $k$-subsets of $W$ equals the integer\n$$\nC_{W,h}(k)=\\sum_{J\\subseteq\\mathcal B(W,h)}(-1)^{|J|}\\binom{|W|-|U_J|}{k-|U_J|}.\n$$\nThe summand is zero if $k<|U_J|$ or $k>|W|$.",
+      "id": "counting-identity",
+      "lean_fragment": "      (∀ (W : Finset K) (k : ℕ),\n        ProjectiveSidonEnumeration.admissibleCount W h k =\n          (↑(((W.powersetCard k).filter (ProjectiveSidonEnumeration.IsProjectiveSidon h)).card) : ℤ)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $m$ be the largest integer $0\\le k\\le q$ with $C_{K,h}(k)>0$.",
+      "id": "maximum-candidate",
+      "lean_fragment": "def ProjectiveSidonEnumeration.maximumSize (K : Type*) [Field K] [Fintype K] [DecidableEq K]\n    (h : ℕ) : ℕ :=\n  let W : Finset K := Finset.univ\n  ((Finset.range (W.card + 1)).filter\n    fun k => 0 < ProjectiveSidonEnumeration.admissibleCount W h k).sup id",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $C_{K,h}(m)>0$",
+      "id": "positive-maximum",
+      "lean_fragment": "      (0 < ProjectiveSidonEnumeration.admissibleCount W₀ h m) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $W\\subseteq K$ and any nonnegative integer $k$, show that if $C_{W,h}(k)>0$ and $k<|W|$, then some $x\\in W$ satisfies $C_{W\\setminus\\{x\\},h}(k)>0$.",
+      "id": "safe-deletion",
+      "lean_fragment": "      (∀ (W : Finset K) (k : ℕ),\n        0 < ProjectiveSidonEnumeration.admissibleCount W h k →\n        k < W.card →\n          ∃ x ∈ W, 0 < ProjectiveSidonEnumeration.admissibleCount (W.erase x) h k) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that if $C_{W,h}(k)>0$ and $|W|=k$, then $W$ is projective $h$-Sidon.",
+      "id": "terminal-witness",
+      "lean_fragment": "      (∀ (W : Finset K) (k : ℕ),\n        0 < ProjectiveSidonEnumeration.admissibleCount W h k →\n        W.card = k → ProjectiveSidonEnumeration.IsProjectiveSidon h W) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "that some projective $h$-Sidon set has size $m$",
+      "id": "attainment",
+      "lean_fragment": "      (∃ A : Finset K, ProjectiveSidonEnumeration.IsProjectiveSidon h A ∧ A.card = m) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "that every projective $h$-Sidon subset of $K$ has size at most $m$",
+      "id": "universal-upper-bound",
+      "lean_fragment": "      (∀ A : Finset K,\n        ProjectiveSidonEnumeration.IsProjectiveSidon h A → A.card ≤ m) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and that $m$ depends only on $q$ and $h$.",
+      "id": "field-order-invariance",
+      "lean_fragment": "      (∀ (L : Type) [Field L] [Fintype L] [DecidableEq L],\n        Fintype.card L = Fintype.card K →\n          ProjectiveSidonEnumeration.maximumSize L h = m)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Starting from $W=K$ with $k=m$, the repeated deletions therefore recover an attaining set.",
+      "id": "iterated-recovery",
+      "lean_fragment": "      (0 < ProjectiveSidonEnumeration.admissibleCount W₀ h m) ∧\n      (∀ (W : Finset K) (k : ℕ),\n        0 < ProjectiveSidonEnumeration.admissibleCount W h k →\n        k < W.card →\n          ∃ x ∈ W, 0 < ProjectiveSidonEnumeration.admissibleCount (W.erase x) h k) ∧\n      (∀ (W : Finset K) (k : ℕ),\n        0 < ProjectiveSidonEnumeration.admissibleCount W h k →\n        W.card = k → ProjectiveSidonEnumeration.IsProjectiveSidon h W) ∧\n      (∃ A : Finset K, ProjectiveSidonEnumeration.IsProjectiveSidon h A ∧ A.card = m) ∧",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-cd08b55ca62f3fbdb256bbf9a05fea4b32d5efb4",
+  "reading": {
+    "en": {
+      "contribution": "Inclusion–exclusion on forbidden endpoint sets gives exact counts at each size. The largest size with a positive count is the attained maximum. Testing deletions by this count yields an attaining set, and field isomorphisms make the maximum a function of the field order and h. Evaluation can take exponential time.",
+      "credit": "Nagy and Weiner posed Problem 6.4 and used the six-uniform hypergraph in Theorem 6.3. The accompanying argument provides the general enumeration and recovery procedure. Trureturing supplies the four fixed-order results with a bound of two pairs per coefficient class. C861 records the order-nineteen instance, with its preregistration credited to ElonSG and its accepted Lean4Human proof to nwnwnw413.",
+      "motivation": "Nagy and Weiner ask for the largest projective h-Sidon subset of a finite field. Each admissible projective coefficient class has a bound of h unordered pairs of distinct field elements.",
+      "statement": "For $W\\subseteq K$, let $\\mathcal B(W,h)$ be the set of distinct endpoint unions obtained by choosing $h+1$ distinct unordered non-diagonal solution pairs in $W$ for a single normalized representative. Prove that every such union has size $2(h+1)$. Show that a set $A\\subseteq W$ is projective $h$-Sidon exactly when it contains no member of $\\mathcal B(W,h)$.\n\nFor a nonnegative integer $k$ and a subfamily $J\\subseteq\\mathcal B(W,h)$, put $U_J=\\bigcup_{E\\in J}E$, with $U_\\varnothing=\\varnothing$. Prove that the number of projective $h$-Sidon $k$-subsets of $W$ equals the integer\n$$\nC_{W,h}(k)=\\sum_{J\\subseteq\\mathcal B(W,h)}(-1)^{|J|}\\binom{|W|-|U_J|}{k-|U_J|}.\n$$\nThe summand is zero if $k<|U_J|$ or $k>|W|$.\n\nLet $m$ be the largest integer $0\\le k\\le q$ with $C_{K,h}(k)>0$. Prove that $C_{K,h}(m)>0$, that some projective $h$-Sidon set has size $m$, that every projective $h$-Sidon subset of $K$ has size at most $m$, and that $m$ depends only on $q$ and $h$.\n\nFor $W\\subseteq K$ and any nonnegative integer $k$, show that if $C_{W,h}(k)>0$ and $k<|W|$, then some $x\\in W$ satisfies $C_{W\\setminus\\{x\\},h}(k)>0$. Show that if $C_{W,h}(k)>0$ and $|W|=k$, then $W$ is projective $h$-Sidon. Starting from $W=K$ with $k=m$, the repeated deletions therefore recover an attaining set.",
+      "title": "Maximum size of projective h-Sidon sets over finite fields"
+    },
+    "zh": {
+      "contribution": "对禁集做容斥得到每个大小的精确计数。最大正计数层给出达到的极值，重算试删后的计数即可恢复达到集。同阶域的同构保证极值只依赖域阶与 h。求值可能需要指数时间。",
+      "credit": "Nagy 与 Weiner 提出问题 6.4，并在定理 6.3 中使用六元超图。随附论证给出一般枚举与复原步骤。Trureturing 给出 将每个系数类的解对数限制为二时的四个固定域阶结果。C861 记录阶十九特例，ElonSG 获预登记归功，nwnwnw413 获接纳的 Lean4Human 证明归功。",
+      "motivation": "Nagy 与 Weiner 求有限域上射影 h-Sidon 集的最大基数。每个合格射影系数类至多有 h 个由不同域元素组成的无序解对。",
+      "statement": "设 $W\\subseteq K$。对每个归一化代表，从 $W$ 内选出 $h+1$ 个不同的无序非对角解对，取端点并集。所有不同的端点并集构成 $\\mathcal B(W,h)$。证明每个并集恰有 $2(h+1)$ 个元素。再证明集合 $A\\subseteq W$ 是射影 $h$-Sidon 集，当且仅当它不包含 $\\mathcal B(W,h)$ 的任何成员。\n\n对非负整数 $k$ 及子族 $J\\subseteq\\mathcal B(W,h)$，记 $U_J=\\bigcup_{E\\in J}E$，其中 $U_\\varnothing=\\varnothing$。证明 $W$ 中射影 $h$-Sidon 的 $k$ 元子集数等于整数\n$$\nC_{W,h}(k)=\\sum_{J\\subseteq\\mathcal B(W,h)}(-1)^{|J|}\\binom{|W|-|U_J|}{k-|U_J|}.\n$$\n当 $k<|U_J|$ 或 $k>|W|$ 时，该项取零。\n\n令 $m$ 为满足 $C_{K,h}(k)>0$ 的最大整数 $0\\le k\\le q$。证明 $C_{K,h}(m)>0$，存在基数为 $m$ 的射影 $h$-Sidon 集，$K$ 中所有射影 $h$-Sidon 子集的基数都至多为 $m$，且 $m$ 只依赖于 $q$ 和 $h$。\n\n对 $W\\subseteq K$ 和任意非负整数 $k$，证明若 $C_{W,h}(k)>0$ 且 $k<|W|$，则存在 $x\\in W$ 满足 $C_{W\\setminus\\{x\\},h}(k)>0$。证明若 $C_{W,h}(k)>0$ 且 $|W|=k$，则 $W$ 是射影 $h$-Sidon 集。从 $W=K$ 开始取 $k=m$，反复删点即可得到达到集。",
+      "title": "有限域上射影 h-Sidon 集的最大基数"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-093450-9156-MaximumSizeOfProjectiveSidonSetsOverFiniteFields",
+  "review_scope": {
+    "boundary_cases": "Characteristic two, excluded diagonals, empty W, k=0, k<|U_J|, k>|W|, empty forbidden families, and m=q are covered.",
+    "correspondence": {
+      "conclusion": "Exact counts at all sizes, an attained global maximum and universal upper bound, equality across same-order fields, and the deletion and terminal steps yielding a witness.",
+      "correspondence": "Finset represents every subset. The guard and Nat.choose encode the two zero-summand conventions. The positive-count filter defines the bounded maximization. The positivity, deletion, and terminal clauses give witness recovery.",
+      "definitions": "The frozen predicate checks all admissible triples, equivalently their projective classes. Enumeration uses unique normalized representatives, unordered two-element subsets, distinct forbidden unions, and signed integer inclusion–exclusion.",
+      "hypotheses": "The field has arbitrary prime-power order and characteristic, h is a positive integer, W is arbitrary, and k is any natural number. The avoidance equivalence assumes A⊆W.",
+      "reviewer": "site-review-mxgZorNdRbNJiGL0sBrTDGuEch0EEl42fcj9Y5demWY",
+      "scope": "Problem 6.4 has the full finite-field domain. Problem 6.2 and the sharpness question in Remark 6.7 concern level-two general position. The cited exact results each fix h=2 and one field order.",
+      "source_statement": "Zoltán Lóránt Nagy and Zsuzsa Weiner, Extremal secant size distributions in projective planes, arXiv:2610.28541v1, 20 October 2026, §6, Problem 6.4 (Projective Sidon sets). 原文逐类要求 h≥1、非零判别式及不同端点的无序解对，并明确提问 “Determine the maximum size of a projective h-Sidon set.” https://arxiv.org/html/2610.28541v1#S6.Thmtheorem4"
+    },
+    "dependencies": "The discriminant identity, finite inclusion–exclusion, finite maximization and deletion, and finite-field uniqueness. The audit reads the pinned arXiv edition, accompanying enumeration proof, and cited fixed-order declarations.",
+    "domains": "All finite fields, h≥1, all W⊆K, all k≥0, and pairs of finite fields of equal cardinality for order invariance.",
+    "nonvacuity": "The empty set contributes C(0)=1 for every input. Every subset with at most 2h+1 elements qualifies by the matching bound.",
+    "preparer": "site-publication-cd08b55ca62f3fbdb256bbf9a05fea4b32d5efb4",
+    "reviewer": "site-review-mxgZorNdRbNJiGL0sBrTDGuEch0EEl42fcj9Y5demWY",
+    "source_sha256": "291d72ec7cbda698a1ca751b63ec457f3ce29dda0a5e47297c0637ac61d74421",
+    "target_digest": "0051e151bc1a980becda457beafdd0389853383111bb6aa86a282f0e1cbbf3c7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Zoltán Lóránt Nagy",
+      "Zsuzsa Weiner"
+    ],
+    "locator": "§6, Problem 6.4 (Projective Sidon sets), arXiv v1",
+    "path": "README.md",
+    "prior_credit": "Zoltán Lóránt Nagy and Zsuzsa Weiner define projective Sidon sets and pose the general extremal question in Problem 6.4. Their proof of Theorem 6.3 uses a six-uniform hypergraph for the case allowing two pairs. Trureturing proves the exact maxima for that pair bound at field orders eleven, thirteen, seventeen and nineteen. Lean4Human problem C861 records the order-nineteen instance.",
+    "revision": "cd08b55ca62f3fbdb256bbf9a05fea4b32d5efb4",
+    "sha256": "291d72ec7cbda698a1ca751b63ec457f3ce29dda0a5e47297c0637ac61d74421"
+  },
+  "source_digest": "291d72ec7cbda698a1ca751b63ec457f3ce29dda0a5e47297c0637ac61d74421",
+  "sources": {
+    "README.md": {
+      "sha256": "291d72ec7cbda698a1ca751b63ec457f3ce29dda0a5e47297c0637ac61d74421"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef ProjectiveSidonEnumeration.solutionPairs {K : Type*} [Field K] [DecidableEq K]\n    (W : Finset K) (a b c : K) : Finset (Finset K) :=\n  (W.powersetCard 2).filter fun pair =>\n    0 < ((pair.product pair).filter fun uv =>\n      uv.1 ≠ uv.2 ∧ a * uv.1 * uv.2 + b * (uv.1 + uv.2) + c = 0).card\n\ndef ProjectiveSidonEnumeration.IsProjectiveSidon {K : Type*} [Field K] [DecidableEq K]\n    (h : ℕ) (A : Finset K) : Prop :=\n  ∀ a b c : K, b ^ 2 - a * c ≠ 0 →\n    (ProjectiveSidonEnumeration.solutionPairs A a b c).card ≤ h\n\ndef ProjectiveSidonEnumeration.admissibleReps (K : Type*) [Field K] [Fintype K] [DecidableEq K] :\n    Finset (K × K × K) :=\n  let affine : Finset (K × K × K) :=\n    ((Finset.univ : Finset K).product (Finset.univ : Finset K)).image\n      (fun bc => ((1 : K), bc.1, bc.2))\n  (affine.filter fun abc => abc.2.1 ^ 2 - abc.1 * abc.2.2 ≠ 0) ∪\n    (Finset.univ.image fun c : K => ((0 : K), 1, c))\n\ndef ProjectiveSidonEnumeration.forbiddenSets {K : Type*} [Field K] [Fintype K] [DecidableEq K]\n    (W : Finset K) (h : ℕ) : Finset (Finset K) :=\n  (ProjectiveSidonEnumeration.admissibleReps K).biUnion fun abc =>\n    ((ProjectiveSidonEnumeration.solutionPairs W abc.1 abc.2.1 abc.2.2).powersetCard (h + 1)).image\n      fun pairs => pairs.biUnion fun pair => pair\n\ndef ProjectiveSidonEnumeration.admissibleCount {K : Type*} [Field K] [Fintype K] [DecidableEq K]\n    (W : Finset K) (h k : ℕ) : ℤ :=\n  (ProjectiveSidonEnumeration.forbiddenSets W h).powerset.sum fun J =>\n    let U := J.biUnion fun E => E\n    if U.card ≤ k then\n      (-1 : ℤ) ^ J.card * (Nat.choose (W.card - U.card) (k - U.card) : ℤ)\n    else 0\n\ndef ProjectiveSidonEnumeration.maximumSize (K : Type*) [Field K] [Fintype K] [DecidableEq K]\n    (h : ℕ) : ℕ :=\n  let W : Finset K := Finset.univ\n  ((Finset.range (W.card + 1)).filter\n    fun k => 0 < ProjectiveSidonEnumeration.admissibleCount W h k).sup id\n\n/-- Statement draft for the exact enumeration formula and witness recovery. -/\ndef wishpool_target_prop : Prop := by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K] (h : ℕ), 1 ≤ h →\n      let W₀ : Finset K := Finset.univ\n      let m := ProjectiveSidonEnumeration.maximumSize K h\n      (∀ (W E : Finset K),\n        E ∈ ProjectiveSidonEnumeration.forbiddenSets W h → E.card = 2 * (h + 1)) ∧\n      (∀ (W A : Finset K), A ⊆ W →\n        (ProjectiveSidonEnumeration.IsProjectiveSidon h A ↔\n          ∀ E ∈ ProjectiveSidonEnumeration.forbiddenSets W h, ¬ (E ⊆ A))) ∧\n      (∀ (W : Finset K) (k : ℕ),\n        ProjectiveSidonEnumeration.admissibleCount W h k =\n          (↑(((W.powersetCard k).filter (ProjectiveSidonEnumeration.IsProjectiveSidon h)).card) : ℤ)) ∧\n      (0 < ProjectiveSidonEnumeration.admissibleCount W₀ h m) ∧\n      (∀ (W : Finset K) (k : ℕ),\n        0 < ProjectiveSidonEnumeration.admissibleCount W h k →\n        k < W.card →\n          ∃ x ∈ W, 0 < ProjectiveSidonEnumeration.admissibleCount (W.erase x) h k) ∧\n      (∀ (W : Finset K) (k : ℕ),\n        0 < ProjectiveSidonEnumeration.admissibleCount W h k →\n        W.card = k → ProjectiveSidonEnumeration.IsProjectiveSidon h W) ∧\n      (∃ A : Finset K, ProjectiveSidonEnumeration.IsProjectiveSidon h A ∧ A.card = m) ∧\n      (∀ A : Finset K,\n        ProjectiveSidonEnumeration.IsProjectiveSidon h A → A.card ≤ m) ∧\n      (∀ (L : Type) [Field L] [Fintype L] [DecidableEq L],\n        Fintype.card L = Fintype.card K →\n          ProjectiveSidonEnumeration.maximumSize L h = m)\n",
+    "state": "preparing",
+    "target_digest": "0051e151bc1a980becda457beafdd0389853383111bb6aa86a282f0e1cbbf3c7"
+  },
+  "target_id": "proposition"
+}
